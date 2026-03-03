@@ -27,6 +27,8 @@ mcp = FastMCP(
 )
 
 
+ROOT_DIR = os.path.realpath(os.environ.get("MARKDOWN_RAG_ROOT", os.getcwd()))
+
 if not os.path.exists(INDEX_DATA_PATH):
     os.makedirs(INDEX_DATA_PATH)
 milvus_client = MilvusClient(os.path.join(INDEX_DATA_PATH, "milvus_markdown.db"))
@@ -56,7 +58,10 @@ async def index_documents(
     force_reindex: bool = Field(False, description="Force reindex"),
 ):
     # TODO: Implement Client Elicitation when it is available in Popular clients
-    target_path = os.path.join(current_working_directory, directory)
+    target_path = os.path.realpath(os.path.join(current_working_directory, directory))
+
+    if not target_path.startswith(ROOT_DIR + os.sep) and target_path != ROOT_DIR:
+        return {"message": f"Access denied: path must be within {ROOT_DIR}"}
 
     if not os.path.exists(target_path):
         return {"message": "Directory does not exist!"}
